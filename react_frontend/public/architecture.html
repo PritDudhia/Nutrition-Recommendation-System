@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Architecture — Nutrition Recommendation System</title>
+<link rel="icon" type="image/png" href="/logo.png"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#04040a;--s1:rgba(255,255,255,.04);--border:rgba(255,255,255,.07);--p:#7c3aed;--a:#ec4899;--b:#06b6d4;--g:#10b981;--text:#f1f5f9;--muted:#64748b}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,58,237,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.06) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite}
+@keyframes gridMove{from{background-position:0 0}to{background-position:60px 60px}}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);border-radius:99px;padding:.4rem 1.2rem;font-size:.75rem;font-weight:700;color:#a78bfa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.5rem;animation:fadeUp .8s ease both}
+.hero h1{font-size:clamp(2rem,6vw,4.5rem);font-weight:900;line-height:1.05;letter-spacing:-.03em;margin-bottom:1rem;animation:fadeUp .8s .1s ease both}
+.grad{background:linear-gradient(135deg,#7c3aed,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.05rem;color:var(--muted);max-width:580px;line-height:1.7;animation:fadeUp .8s .2s ease both}
+
+/* section */
+.section{padding:4rem 1.5rem;max-width:1100px;margin:0 auto}
+.sec-title{text-align:center;margin-bottom:3rem}
+.sec-title h2{font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:800;letter-spacing:-.02em}
+.sec-title p{color:var(--muted);margin-top:.4rem}
+
+/* arch diagram */
+.arch{display:flex;flex-direction:column;gap:.5rem;align-items:center}
+.layer{width:100%;max-width:800px;position:relative}
+.layer-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.4rem;padding-left:.5rem}
+.layer-box{border:1px solid var(--border);border-radius:1rem;padding:1rem 1.2rem;backdrop-filter:blur(12px);background:var(--s1);display:flex;align-items:center;gap:.8rem;transition:all .3s;cursor:default;position:relative;overflow:hidden}
+.layer-box::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:99px;background:var(--layer-accent,#7c3aed)}
+.layer-box:hover{border-color:rgba(124,58,237,.3);transform:translateX(4px);box-shadow:0 0 30px rgba(124,58,237,.1)}
+.layer-icon{width:36px;height:36px;border-radius:.6rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;background:rgba(124,58,237,.12)}
+.layer-info h4{font-size:.9rem;font-weight:700;margin-bottom:.15rem}
+.layer-info p{font-size:.75rem;color:var(--muted);line-height:1.4}
+.connector{display:flex;flex-direction:column;align-items:center;height:32px;position:relative}
+.conn-line{width:2px;flex:1;background:linear-gradient(180deg,rgba(124,58,237,.5),rgba(236,72,153,.5));position:relative;overflow:hidden}
+.conn-dot{width:8px;height:8px;border-radius:50%;background:#a855f7;position:absolute;left:50%;transform:translateX(-50%);animation:flowDown 1.5s ease-in-out infinite}
+@keyframes flowDown{0%{top:-4px;opacity:0}30%{opacity:1}100%{top:calc(100% + 4px);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+
+<style>
+/* dashboard */
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;max-width:900px;margin:0 auto}
+.dash-card{background:var(--s1);border:1px solid var(--border);border-radius:1rem;padding:1.2rem 1rem;backdrop-filter:blur(12px);text-align:center;transition:all .3s}
+.dash-card:hover{border-color:rgba(124,58,237,.3);transform:translateY(-4px)}
+.dash-num{font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.dash-label{font-size:.7rem;color:var(--muted);margin-top:.2rem;text-transform:uppercase;letter-spacing:.07em}
+.dash-unit{font-size:.65rem;color:var(--muted)}
+
+/* pipeline */
+.pipeline{display:flex;flex-wrap:wrap;gap:0;align-items:center;justify-content:center;max-width:900px;margin:0 auto}
+.pipe-step{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.8rem .6rem;cursor:default}
+.pipe-circle{width:48px;height:48px;border-radius:50%;border:2px solid rgba(124,58,237,.4);display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:rgba(124,58,237,.08);transition:all .3s;position:relative}
+.pipe-circle::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(124,58,237,.2);animation:pulse 2s ease-in-out infinite}
+.pipe-step:hover .pipe-circle{border-color:#a855f7;box-shadow:0 0 20px rgba(124,58,237,.4);transform:scale(1.15)}
+.pipe-label{font-size:.65rem;font-weight:600;color:var(--muted);text-align:center;max-width:60px}
+.pipe-arrow{font-size:1rem;color:rgba(124,58,237,.5);margin:0 -.2rem;align-self:center;padding-bottom:1.2rem}
+
+/* docker section */
+.docker-wrap{display:grid;gap:1rem;grid-template-columns:1fr 1fr;max-width:700px;margin:0 auto}
+@media(max-width:560px){.docker-wrap{grid-template-columns:1fr}}
+.docker-card{border:1px solid var(--border);border-radius:1.2rem;padding:1.4rem;background:var(--s1);backdrop-filter:blur(12px);transition:all .3s;position:relative;overflow:hidden}
+.docker-card::after{content:'';position:absolute;top:-40px;right:-40px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(36,150,237,.1),transparent);pointer-events:none}
+.docker-card:hover{border-color:rgba(36,150,237,.4);transform:translateY(-4px);box-shadow:0 8px 30px rgba(36,150,237,.1)}
+.dc-header{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
+.dc-dot{width:10px;height:10px;border-radius:50%;animation:pulse 2s ease-in-out infinite}
+.dc-name{font-size:.9rem;font-weight:700}
+.dc-port{font-size:.7rem;color:var(--muted);font-family:monospace;background:rgba(255,255,255,.05);padding:.2rem .5rem;border-radius:.3rem;border:1px solid var(--border)}
+.dc-desc{font-size:.75rem;color:var(--muted);line-height:1.5}
+.dc-tag{display:inline-block;margin-top:.7rem;font-size:.65rem;font-weight:700;padding:.2rem .6rem;border-radius:99px;background:rgba(36,150,237,.15);color:#60a5fa;border:1px solid rgba(36,150,237,.3)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1;transform:scale(1.1)}}
+@keyframes ticker{0%,100%{opacity:1}50%{opacity:.4}}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),rgba(236,72,153,.3),transparent);max-width:800px;margin:0 auto}
+</style>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">🏗 System Architecture</div>
+  <img src="/logo.png" alt="Nutrition Recommendation System" style="width:72px;height:72px;object-fit:contain;border-radius:1rem;margin-bottom:1.2rem;filter:drop-shadow(0 0 20px rgba(124,58,237,.6));animation:fadeUp .8s .05s ease both"/>
+  <h1>Project <span class="grad">Architecture</span><br>&amp; System Workflow</h1>
+  <p>A complete visualization of how every component communicates, processes data, and delivers personalized nutrition recommendations.</p>
+</section>
+
+<!-- LIVE DASHBOARD -->
+<div class="section">
+  <div class="sec-title"><h2>Live <span class="grad">System</span> Metrics</h2><p>Simulated real-time dashboard</p></div>
+  <div class="dash">
+    <div class="dash-card"><div class="dash-num" id="m-rps">0</div><div class="dash-unit">req/s</div><div class="dash-label">API Requests</div></div>
+    <div class="dash-card"><div class="dash-num" id="m-rt">0</div><div class="dash-unit">ms</div><div class="dash-label">Response Time</div></div>
+    <div class="dash-card"><div class="dash-num" id="m-ds">500K</div><div class="dash-unit">recipes</div><div class="dash-label">Dataset Size</div></div>
+    <div class="dash-card"><div class="dash-num" id="m-ch">0</div><div class="dash-unit">%</div><div class="dash-label">Cache Hit Rate</div></div>
+    <div class="dash-card"><div class="dash-num" id="m-up">99.9</div><div class="dash-unit">%</div><div class="dash-label">Uptime</div></div>
+    <div class="dash-card"><div class="dash-num" id="m-nn">9</div><div class="dash-unit">dims</div><div class="dash-label">Nutrition Vector</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ARCHITECTURE LAYERS -->
+<div class="section">
+  <div class="sec-title"><h2>System <span class="grad">Layers</span></h2><p>From browser to recommendation engine</p></div>
+  <div class="arch" id="arch-layers"></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- REQUEST LIFECYCLE -->
+<div class="section">
+  <div class="sec-title"><h2>Request <span class="grad">Lifecycle</span></h2><p>How a meal plan request flows through the system</p></div>
+  <div class="pipeline" id="pipeline"></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- DOCKER CONTAINERS -->
+<div class="section">
+  <div class="sec-title"><h2>Docker <span class="grad">Infrastructure</span></h2><p>Two containers, one shared network</p></div>
+  <div class="docker-wrap">
+    <div class="docker-card">
+      <div class="dc-header">
+        <div class="dc-dot" style="background:#60a5fa;box-shadow:0 0 8px #60a5fa"></div>
+        <span class="dc-name">kiro-frontend-1</span>
+        <span class="dc-port">:80</span>
+      </div>
+      <div class="dc-desc">React + TypeScript SPA served by Nginx. Handles routing, UI rendering, and proxies all API calls to the backend service.</div>
+      <span class="dc-tag">nginx:1.27-alpine</span>
+    </div>
+    <div class="docker-card">
+      <div class="dc-header">
+        <div class="dc-dot" style="background:#4ade80;box-shadow:0 0 8px #4ade80"></div>
+        <span class="dc-name">kiro-backend-1</span>
+        <span class="dc-port">:8080</span>
+      </div>
+      <div class="dc-desc">FastAPI with scikit-learn. Loads 500K+ recipe dataset at startup, runs NearestNeighbors cosine similarity on every request. Health-checked.</div>
+      <span class="dc-tag">python:3.12-slim</span>
+    </div>
+  </div>
+</div>
+
+<div style="height:4rem"></div>
+</div><!-- /wrap -->
+<script>
+// Particle bg
+const cv=document.getElementById('bg'),cx2=cv.getContext('2d');
+let W,H,pts=[];
+function rsz(){W=cv.width=innerWidth;H=cv.height=innerHeight;}rsz();onresize=rsz;
+for(let i=0;i<80;i++)pts.push({x:Math.random()*9999,y:Math.random()*9999,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2,r:Math.random()+.5});
+(function draw(){
+  cx2.clearRect(0,0,W,H);
+  const b=cx2.createRadialGradient(.3*W,.2*H,0,.3*W,.2*H,500);b.addColorStop(0,'rgba(124,58,237,.07)');b.addColorStop(1,'transparent');cx2.fillStyle=b;cx2.fillRect(0,0,W,H);
+  const b2=cx2.createRadialGradient(.8*W,.7*H,0,.8*W,.7*H,400);b2.addColorStop(0,'rgba(6,182,212,.05)');b2.addColorStop(1,'transparent');cx2.fillStyle=b2;cx2.fillRect(0,0,W,H);
+  pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;cx2.beginPath();cx2.arc(p.x,p.y,p.r,0,Math.PI*2);cx2.fillStyle='rgba(168,139,250,.4)';cx2.fill();});
+  requestAnimationFrame(draw);
+})();
+
+// Live metrics
+function rnd(a,b){return Math.floor(Math.random()*(b-a)+a);}
+setInterval(()=>{
+  document.getElementById('m-rps').textContent=rnd(8,24);
+  document.getElementById('m-rt').textContent=rnd(120,380);
+  document.getElementById('m-ch').textContent=rnd(78,96);
+},1200);
+
+// Architecture layers
+const layers=[
+  {icon:'🌐',label:'Client Layer',title:'Browser / React App',desc:'User interacts with the React+TypeScript SPA. Forms send POST requests to the backend.',accent:'#7c3aed'},
+  {icon:'🔀',label:'Proxy Layer',title:'Nginx Reverse Proxy',desc:'Serves static assets and proxies /predict/ and /generate-meal-plan/ to FastAPI on port 8080.',accent:'#4ade80'},
+  {icon:'⚡',label:'API Layer',title:'FastAPI Backend',desc:'Validates requests, runs business logic (BMI/BMR/TDEE calc), calls the ML model, returns recipes.',accent:'#06b6d4'},
+  {icon:'🤖',label:'ML Layer',title:'scikit-learn NearestNeighbors',desc:'Cosine similarity search across 9-dimensional nutrition vectors. Returns top-N closest recipes.',accent:'#f7931e'},
+  {icon:'📦',label:'Data Layer',title:'Dataset (500K+ Recipes)',desc:'Food.com dataset loaded as a pandas DataFrame at startup. Ingredient sets pre-parsed for fast filtering.',accent:'#ec4899'},
+  {icon:'🖼',label:'Image Layer',title:'Unsplash Image URLs',desc:'image_finder.py generates Unsplash Source URLs per recipe name, cached with lru_cache(512).',accent:'#a855f7'},
+];
+const arch=document.getElementById('arch-layers');
+layers.forEach((l,i)=>{
+  const d=document.createElement('div');d.className='layer';
+  d.innerHTML=`<div class="layer-label">${l.label}</div>
+  <div class="layer-box" style="--layer-accent:${l.accent}">
+    <div class="layer-icon">${l.icon}</div>
+    <div class="layer-info"><h4>${l.title}</h4><p>${l.desc}</p></div>
+  </div>`;
+  arch.appendChild(d);
+  if(i<layers.length-1){
+    const c=document.createElement('div');c.className='connector';
+    c.innerHTML=`<div class="conn-line" style="animation-delay:${i*.3}s"><div class="conn-dot" style="animation-delay:${i*.3}s"></div></div>`;
+    arch.appendChild(c);
+  }
+});
+
+// Pipeline
+const steps=['👤 User','🌐 Browser','📡 Nginx','⚡ FastAPI','🧮 Calc TDEE','🤖 ML Model','📊 Dataset','✅ Response'];
+const pl=document.getElementById('pipeline');
+steps.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='pipe-step';
+  const [icon,...rest]=s.split(' ');
+  d.innerHTML=`<div class="pipe-circle" style="animation-delay:${i*.2}s">${icon}</div><div class="pipe-label">${rest.join(' ')}</div>`;
+  pl.appendChild(d);
+  if(i<steps.length-1){const a=document.createElement('div');a.className='pipe-arrow';a.textContent='→';pl.appendChild(a);}
+});
+</script>
+</body></html>

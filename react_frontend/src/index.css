@@ -1,0 +1,280 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+@layer base {
+  :root {
+    /* ── Palette ── */
+    --background: 210 20% 98%;
+    --foreground: 215 25% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 12%;
+
+    --primary: 248 76% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 248 40% 96%;
+    --secondary-foreground: 248 50% 28%;
+
+    --muted: 210 16% 95%;
+    --muted-foreground: 215 14% 48%;
+
+    --accent: 173 80% 36%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 4 86% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 16% 90%;
+    --input: 214 16% 90%;
+    --ring: 248 76% 58%;
+
+    --radius: 0.875rem;
+
+    /* ── Typography ── */
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+
+    /* ── Shadows ── */
+    --shadow-xs:  0 1px 2px 0 hsl(215 25% 12% / 0.05);
+    --shadow-sm:  0 2px 8px -2px hsl(215 25% 12% / 0.08);
+    --shadow-md:  0 4px 20px -4px hsl(215 25% 12% / 0.10), 0 1px 4px -1px hsl(215 25% 12% / 0.06);
+    --shadow-card: var(--shadow-md);
+    --shadow-card-hover: 0 10px 36px -6px hsl(248 76% 58% / 0.18), 0 3px 12px -3px hsl(215 25% 12% / 0.08);
+    --shadow-btn: 0 2px 12px hsl(248 76% 58% / 0.32);
+    --shadow-btn-hover: 0 4px 20px hsl(248 76% 58% / 0.44);
+  }
+
+  .dark {
+    --background: 222 22% 7%;
+    --foreground: 210 20% 94%;
+    --card: 222 20% 10%;
+    --card-foreground: 210 20% 94%;
+    --popover: 222 20% 10%;
+    --popover-foreground: 210 20% 94%;
+    --primary: 248 76% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 248 20% 16%;
+    --secondary-foreground: 248 60% 80%;
+    --muted: 222 16% 14%;
+    --muted-foreground: 215 14% 55%;
+    --accent: 173 70% 44%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 4 72% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 16% 17%;
+    --input: 222 16% 17%;
+    --ring: 248 76% 65%;
+    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.25);
+    --shadow-card-hover: 0 10px 36px -6px hsl(248 76% 65% / 0.22);
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+    font-feature-settings: "cv02","cv03","cv04","cv11";
+  }
+  h1, h2, h3, h4, h5, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  /* Smooth focus for all interactive elements */
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+}
+
+@layer components {
+
+  /* ── Cards ── */
+  .recipe-card {
+    @apply bg-card rounded-2xl overflow-hidden transition-all duration-300 ease-out;
+    box-shadow: var(--shadow-card);
+    border: 1px solid hsl(var(--border));
+    will-change: transform;
+  }
+  .recipe-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-4px);
+    border-color: hsl(var(--primary) / 0.25);
+  }
+
+  .glass-card {
+    @apply rounded-2xl border backdrop-blur-md;
+    background: hsl(var(--card) / 0.85);
+    border-color: hsl(var(--border));
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ── Gradient text ── */
+  .gradient-text {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(173 80% 36%) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Badges ── */
+  .pill-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  /* ── Inputs ── */
+  .input-field {
+    @apply w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground outline-none;
+    @apply transition-all duration-200 ease-out;
+    @apply placeholder:text-muted-foreground;
+    box-shadow: var(--shadow-xs);
+  }
+  .input-field:hover { border-color: hsl(var(--primary) / 0.35); }
+  .input-field:focus {
+    border-color: hsl(var(--primary) / 0.6);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12), var(--shadow-xs);
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-primary-foreground;
+    @apply select-none cursor-pointer transition-all duration-200 ease-out;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+    background: hsl(var(--primary));
+    box-shadow: var(--shadow-btn);
+    padding: 0.65rem 1.5rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: var(--shadow-btn-hover);
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0px) scale(0.98);
+    box-shadow: var(--shadow-btn);
+    filter: brightness(0.97);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border font-semibold text-foreground;
+    @apply select-none cursor-pointer transition-all duration-200 ease-out;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    background: transparent;
+    padding: 0.65rem 1.5rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-xs);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: hsl(var(--muted));
+    border-color: hsl(var(--primary) / 0.3);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-ghost:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ── Layout ── */
+  .section-container { @apply container mx-auto px-4 sm:px-6 py-10 md:py-14; }
+  .form-card { @apply glass-card p-5 sm:p-7 md:p-8; }
+
+  /* ── Nav ── */
+  .nav-link {
+    @apply flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200;
+    font-family: var(--font-display);
+  }
+  .nav-link.active {
+    @apply text-primary-foreground;
+    background: hsl(var(--primary));
+    box-shadow: 0 2px 10px hsl(var(--primary) / 0.35);
+  }
+  .nav-link:not(.active) { @apply text-muted-foreground hover:text-foreground hover:bg-muted; }
+}
+
+/* ── Custom scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.4); }
+
+/* ── Animations ── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+@keyframes float    { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+@keyframes shimmer  { 0% { background-position:200% center; } 100% { background-position:-200% center; } }
+@keyframes spin-slow { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
+.animate-fade-up   { animation: fadeUp  0.45s cubic-bezier(.22,.68,0,1.2) both; }
+.animate-fade-in   { animation: fadeIn  0.3s ease both; }
+.animate-float     { animation: float   4s ease-in-out infinite; }
+
+/* ── Stagger ── */
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 70ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 210ms; }
+.stagger > *:nth-child(5) { animation-delay: 280ms; }
+
+/* ── Range slider ── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 99px;
+  background: hsl(var(--border));
+  cursor: pointer;
+  outline: none;
+  transition: background .2s;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--background)), 0 0 0 5px hsl(var(--primary) / 0.25);
+  transition: transform .15s, box-shadow .15s;
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px hsl(var(--background)), 0 0 0 6px hsl(var(--primary) / 0.35);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--background)), 0 0 0 5px hsl(var(--primary) / 0.25);
+}
+
+/* ── Safe area (iPhone notch / home bar) ── */
+.safe-top    { padding-top:    env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ── xs breakpoint shim (320px+) ── */
+@media (min-width: 375px) { .xs\:flex { display: flex !important; } }
+
+/* ── Mobile-first page padding (account for bottom nav) ── */
+@media (max-width: 639px) {
+  .section-container { @apply px-3 py-8; }
+  .form-card { @apply p-4; }
+  /* Bigger tap targets on mobile */
+  .btn-primary, .btn-ghost { min-height: 44px; }
+  input[type="range"] { min-height: 28px; }
+  .input-field { min-height: 44px; font-size: 16px; /* prevent iOS zoom */ }
+  select { font-size: 16px; /* prevent iOS zoom */ }
+}
+
+/* ── Prevent horizontal overflow ── */
+html, body { max-width: 100vw; overflow-x: hidden; }
+
+/* ── Touch highlight removal ── */
+* { -webkit-tap-highlight-color: transparent; }
+a, button { touch-action: manipulation; }

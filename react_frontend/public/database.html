@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dataset — Nutrition Recommendation System</title>
+<link rel="icon" type="image/png" href="/logo.png"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8f9fc;--surface:#fff;--border:#e8eaf0;
+  --primary:#5b4cf5;--primary-light:#ede9ff;--primary-dark:#4338ca;
+  --accent:#0ea5a0;--accent-light:#e6faf9;
+  --text:#1a1d2e;--muted:#6b7280;--muted2:#9ca3af;
+  --green:#059669;--green-light:#ecfdf5;
+  --orange:#d97706;--orange-light:#fffbeb;
+  --blue:#2563eb;--blue-light:#eff6ff;
+  --red:#dc2626;--red-light:#fef2f2;
+  --radius:14px;--radius-sm:8px;
+  --shadow:0 2px 12px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.05);
+  --shadow-md:0 6px 28px rgba(91,76,245,.12),0 2px 8px rgba(0,0,0,.06);
+}
+html{scroll-behavior:smooth;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(248,249,252,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--text)}
+.nav-brand img{width:32px;height:32px;border-radius:8px;object-fit:contain}
+.nav-brand span{font-weight:700;font-size:.95rem}
+.nav-back{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:600;color:var(--primary);text-decoration:none;padding:.4rem .9rem;border-radius:99px;background:var(--primary-light);transition:all .2s}
+.nav-back:hover{background:var(--primary);color:#fff}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--primary) 0%,var(--accent) 100%);color:#fff;padding:3.5rem 1.5rem 3rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero img{width:64px;height:64px;object-fit:contain;border-radius:14px;margin-bottom:1rem;filter:drop-shadow(0 4px 16px rgba(0,0,0,.2))}
+.hero h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;letter-spacing:-.03em;margin-bottom:.5rem}
+.hero p{font-size:1rem;opacity:.85;max-width:540px;margin:0 auto 1.5rem}
+.hero-chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:.35rem .9rem;font-size:.78rem;font-weight:600;backdrop-filter:blur(8px)}
+
+/* LAYOUT */
+.container{max-width:960px;margin:0 auto;padding:2.5rem 1.25rem}
+
+/* SECTION HEADERS */
+.section-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+.section-icon{width:36px;height:36px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.section-title{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.section-sub{font-size:.82rem;color:var(--muted);margin-top:.1rem}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.25rem;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.875rem;margin-bottom:1.25rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem 1rem;text-align:center;box-shadow:var(--shadow)}
+.stat-num{font-size:1.75rem;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.72rem;color:var(--muted);margin-top:.2rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+
+/* COLUMNS TABLE */
+.col-grid{display:grid;gap:.5rem}
+.col-row{display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);transition:background .15s}
+.col-row:hover{background:var(--primary-light)}
+.col-name{font-family:monospace;font-size:.82rem;font-weight:700;color:var(--primary);min-width:180px}
+.col-type{font-size:.72rem;font-weight:600;padding:.15rem .5rem;border-radius:99px;flex-shrink:0}
+.type-num{background:var(--blue-light);color:var(--blue)}
+.type-str{background:var(--green-light);color:var(--green)}
+.type-list{background:var(--orange-light);color:var(--orange)}
+.col-desc{font-size:.8rem;color:var(--muted);flex:1}
+
+/* FLOW */
+.flow{display:flex;flex-direction:column;gap:0}
+.flow-step{display:flex;gap:1rem;position:relative;padding-bottom:1.25rem}
+.flow-step:last-child{padding-bottom:0}
+.flow-step:not(:last-child)::before{content:'';position:absolute;left:19px;top:38px;width:2px;bottom:0;background:linear-gradient(180deg,var(--primary),var(--accent));opacity:.25}
+.flow-num{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;box-shadow:0 2px 10px rgba(91,76,245,.3)}
+.flow-content h4{font-weight:700;font-size:.92rem;margin-bottom:.2rem}
+.flow-content p{font-size:.82rem;color:var(--muted);line-height:1.5}
+.flow-content code{font-size:.78rem;background:var(--primary-light);color:var(--primary);padding:.1rem .4rem;border-radius:4px;font-family:monospace}
+
+/* SAMPLE */
+.sample-table{width:100%;border-collapse:collapse;font-size:.78rem;overflow-x:auto;display:block}
+.sample-table th{background:var(--primary-light);color:var(--primary);font-weight:700;padding:.6rem .8rem;text-align:left;white-space:nowrap;border-bottom:2px solid var(--border)}
+.sample-table td{padding:.55rem .8rem;border-bottom:1px solid var(--border);color:var(--muted);white-space:nowrap;font-family:monospace;font-size:.75rem}
+.sample-table tr:last-child td{border-bottom:none}
+.sample-table tr:hover td{background:var(--primary-light)}
+
+/* LINK BUTTON */
+.link-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--primary);color:#fff;padding:.65rem 1.3rem;border-radius:99px;font-weight:700;font-size:.85rem;text-decoration:none;box-shadow:0 3px 14px rgba(91,76,245,.35);transition:all .2s}
+.link-btn:hover{background:var(--primary-dark);box-shadow:0 5px 20px rgba(91,76,245,.45);transform:translateY(-1px)}
+.link-btn.secondary{background:var(--surface);color:var(--primary);border:1.5px solid var(--primary);box-shadow:none}
+.link-btn.secondary:hover{background:var(--primary-light)}
+
+/* HIGHLIGHT BOX */
+.highlight{border-radius:var(--radius-sm);padding:1rem 1.25rem;font-size:.83rem;line-height:1.6;border-left:3px solid}
+.highlight.info{background:var(--blue-light);border-color:var(--blue);color:#1e40af}
+.highlight.success{background:var(--green-light);border-color:var(--green);color:#065f46}
+.highlight.warn{background:var(--orange-light);border-color:var(--orange);color:#92400e}
+
+@media(max-width:600px){.col-name{min-width:120px}.col-desc{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">
+    <img src="/logo.png" alt="Logo"/>
+    <span>Nutrition Recommendation System</span>
+  </a>
+  <a href="/" class="nav-back">← Back to App</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <img src="/logo.png" alt="Logo"/>
+  <h1>Dataset Explorer</h1>
+  <p>Everything you need to understand the data powering 500K+ recipe recommendations</p>
+  <div class="hero-chips">
+    <span class="chip">📦 Food.com Dataset</span>
+    <span class="chip">🥘 522,517 Recipes</span>
+    <span class="chip">📊 9 Nutrition Fields</span>
+    <span class="chip">🗜 GZIP Compressed</span>
+    <span class="chip">🐼 pandas DataFrame</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num">522K+</div><div class="stat-label">Total Recipes</div></div>
+    <div class="stat-card"><div class="stat-num">9</div><div class="stat-label">Nutrition Fields</div></div>
+    <div class="stat-card"><div class="stat-num">~95MB</div><div class="stat-label">File Size</div></div>
+    <div class="stat-card"><div class="stat-num">GZIP</div><div class="stat-label">Compression</div></div>
+    <div class="stat-card"><div class="stat-num">Food.com</div><div class="stat-label">Source</div></div>
+    <div class="stat-card"><div class="stat-num">CSV</div><div class="stat-label">Format</div></div>
+  </div>
+
+  <!-- WHAT IS IT -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-icon" style="background:#ede9ff">🍽️</div>
+      <div><div class="section-title">What is this dataset?</div><div class="section-sub">Plain English explanation</div></div>
+    </div>
+    <p style="font-size:.88rem;color:var(--muted);line-height:1.7;margin-bottom:1rem">
+      Imagine a giant spreadsheet with <strong style="color:var(--text)">over 500,000 rows</strong> — each row is one recipe from <strong style="color:var(--text)">Food.com</strong>.
+      For every recipe, we have its name, cooking time, ingredients, step-by-step instructions, and most importantly:
+      <strong style="color:var(--text)"> exact nutritional values</strong> — calories, protein, fat, carbs, and more.
+    </p>
+    <p style="font-size:.88rem;color:var(--muted);line-height:1.7;margin-bottom:1rem">
+      Our system takes those <strong style="color:var(--text)">9 nutritional numbers</strong> per recipe and turns each recipe into a point in
+      9-dimensional space. When you ask for a meal plan, we calculate where your ideal nutrition target sits in that same space,
+      then find the closest recipe points using <strong style="color:var(--text)">cosine similarity</strong>.
+    </p>
+    <div class="highlight info">
+      💡 <strong>Think of it like Spotify's recommendation engine</strong> — but instead of audio features, we use nutrition vectors.
+      If you want 500 calories, 30g protein, and low fat, we find the recipes mathematically closest to that target.
+    </div>
+  </div>
+
+  <!-- WHERE IS IT STORED -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-icon" style="background:#ecfdf5">💾</div>
+      <div><div class="section-title">Where is the data stored?</div><div class="section-sub">No database server — just a file</div></div>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content">
+          <h4>File on disk</h4>
+          <p>The dataset lives as a single gzip-compressed CSV file at <code>Data/dataset.csv</code> in the project root. No PostgreSQL, MongoDB, or any database server involved.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content">
+          <h4>Loaded into RAM at startup</h4>
+          <p>When the backend Docker container starts, FastAPI reads the entire file into a <code>pandas DataFrame</code> — a table structure held entirely in memory (~300MB RAM). This takes 30–60 seconds.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content">
+          <h4>Pre-processed once</h4>
+          <p>Ingredient strings are parsed into <code>frozenset</code> objects at startup so filtering by ingredient is instant on every request — no re-parsing needed.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-content">
+          <h4>Queried on every request</h4>
+          <p>When you click "Generate Meal Plan", scikit-learn builds a <code>NearestNeighbors</code> model on the (optionally filtered) DataFrame and returns the closest-matching recipes instantly.</p>
+        </div>
+      </div>
+    </div>
+    <div class="highlight success" style="margin-top:1rem">
+      ✅ <strong>Why no SQL database?</strong> The data is read-only and never changes. Loading it into RAM once is much faster than running SQL queries on every request. This is a common pattern for ML recommendation systems.
+    </div>
+  </div>
+
+  <!-- COLUMNS -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eff6ff">📋</div>
+      <div><div class="section-title">Dataset Columns</div><div class="section-sub">Every field and what it means</div></div>
+    </div>
+    <div class="col-grid">
+      <div class="col-row"><span class="col-name">Name</span><span class="col-type type-str">string</span><span class="col-desc">Recipe name (e.g. "Chicken Tikka Masala")</span></div>
+      <div class="col-row"><span class="col-name">CookTime</span><span class="col-type type-str">ISO 8601</span><span class="col-desc">Cooking duration (e.g. "PT30M" = 30 minutes)</span></div>
+      <div class="col-row"><span class="col-name">PrepTime</span><span class="col-type type-str">ISO 8601</span><span class="col-desc">Preparation time before cooking starts</span></div>
+      <div class="col-row"><span class="col-name">TotalTime</span><span class="col-type type-str">ISO 8601</span><span class="col-desc">Total time from start to table (prep + cook)</span></div>
+      <div class="col-row"><span class="col-name">RecipeIngredientParts</span><span class="col-type type-list">list</span><span class="col-desc">Quoted ingredient names, e.g. "chicken", "garlic"</span></div>
+      <div class="col-row"><span class="col-name">RecipeInstructions</span><span class="col-type type-list">list</span><span class="col-desc">Step-by-step cooking instructions</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">Calories</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Total calories per serving (kcal) — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">FatContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Total fat in grams — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">SaturatedFatContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Saturated fat in grams — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">CholesterolContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Cholesterol in milligrams — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">SodiumContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Sodium in milligrams — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">CarbohydrateContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Carbohydrates in grams — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">FiberContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Dietary fiber in grams — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">SugarContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Sugar in grams — used in ML vector</span></div>
+      <div class="col-row" style="background:#ede9ff;border-color:#c4b5fd"><span class="col-name">ProteinContent</span><span class="col-type type-num">float</span><span class="col-desc">⭐ Protein in grams — used in ML vector</span></div>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:.75rem">⭐ = The 9 fields that form the nutrition vector used by the ML model</p>
+  </div>
+
+  <!-- SAMPLE DATA -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fffbeb">🔬</div>
+      <div><div class="section-title">Sample Data</div><div class="section-sub">What a few rows look like</div></div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="sample-table">
+        <thead>
+          <tr><th>Name</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Fiber</th><th>TotalTime</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Chicken Tikka Masala</td><td>412</td><td>38.5</td><td>22.1</td><td>18.3</td><td>3.2</td><td>PT50M</td></tr>
+          <tr><td>Avocado Toast</td><td>320</td><td>9.4</td><td>35.0</td><td>17.8</td><td>8.1</td><td>PT10M</td></tr>
+          <tr><td>Greek Salad</td><td>210</td><td>6.2</td><td>12.4</td><td>16.0</td><td>2.8</td><td>PT15M</td></tr>
+          <tr><td>Overnight Oats</td><td>380</td><td>14.0</td><td>58.0</td><td>8.5</td><td>7.4</td><td>PT8H</td></tr>
+          <tr><td>Grilled Salmon</td><td>367</td><td>42.1</td><td>0.0</td><td>22.0</td><td>0.0</td><td>PT20M</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- HOW ML USES IT -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-icon" style="background:#ecfdf5">🤖</div>
+      <div><div class="section-title">How the ML Model Uses This Data</div><div class="section-sub">The recommendation engine explained simply</div></div>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content">
+          <h4>Each recipe becomes a point in 9D space</h4>
+          <p>The 9 nutrition fields are extracted to form a vector: <code>[Calories, Fat, SatFat, Cholesterol, Sodium, Carbs, Fiber, Sugar, Protein]</code>. Every recipe is a point in this 9-dimensional nutritional space.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content">
+          <h4>We calculate your target vector</h4>
+          <p>From your age, weight, height, and activity level, we calculate your TDEE (daily calorie need) and split it across meals. Each meal slot gets its own target nutrition vector.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content">
+          <h4>Nearest Neighbors finds the closest recipes</h4>
+          <p>scikit-learn's <code>NearestNeighbors</code> with <strong>cosine similarity</strong> finds the 5 recipes whose nutrition vector is closest (most similar in proportion) to your target vector. Cosine similarity cares about proportion, not scale — so a 200-cal and 400-cal version of the same meal profile are considered similar.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-content">
+          <h4>Results are returned to the app</h4>
+          <p>The matched recipes — with all fields (name, ingredients, instructions, nutrition) — are sent back to the React frontend and displayed as recipe cards.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOWNLOAD -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fef2f2">⬇️</div>
+      <div><div class="section-title">Download the Dataset</div><div class="section-sub">If you need to replace or update it</div></div>
+    </div>
+    <p style="font-size:.86rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+      The dataset is already included in this project at <code style="background:var(--primary-light);color:var(--primary);padding:.1rem .4rem;border-radius:4px;font-family:monospace">Data/dataset.csv</code>.
+      If you need to re-download it (e.g. to get the latest version), use the Kaggle link below.
+    </p>
+    <div class="highlight warn" style="margin-bottom:1rem">
+      ⚠️ After downloading, rename <code>recipes.csv</code> → <code>dataset.csv</code>, gzip-compress it, and place it in the <code>Data/</code> folder. Then rebuild with <code>docker compose up --build -d</code>.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:.75rem">
+      <a href="https://www.kaggle.com/datasets/irkaal/foodcom-recipes-and-reviews?select=recipes.csv" target="_blank" rel="noopener" class="link-btn">
+        📦 Download from Kaggle
+      </a>
+      <a href="http://localhost:8080/docs" target="_blank" rel="noopener" class="link-btn secondary">
+        📖 View API Docs
+      </a>
+    </div>
+  </div>
+
+</div><!-- /container -->
+</body>
+</html>

@@ -1,0 +1,87 @@
+====================================================
+  NUTRITION RECOMMENDATION SYSTEM — HOW TO RUN
+====================================================
+
+REQUIREMENTS
+------------
+- Docker Desktop  →  https://docs.docker.com/get-docker/
+- That's it. No Python, Node.js, or anything else needed.
+
+
+FIRST TIME SETUP
+----------------
+1. Make sure Docker Desktop is open and running
+   (look for the whale icon in your system tray — it should say "Engine running")
+
+2. Open a terminal in this project folder and run:
+
+      docker compose up --build -d
+
+   This builds both containers and starts everything.
+   First build takes 2–5 minutes (downloading base images + installing deps).
+
+3. Wait ~30–60 seconds for the backend to load the 500K recipe dataset.
+
+4. Open your browser and go to:
+
+      http://localhost
+
+
+DAILY USE (after first setup)
+------------------------------
+docker rm -f kiro-frontend-1 kiro-backend-1; docker compose up -d
+Start:    docker compose up -d
+Stop:     docker compose down
+Restart:  docker compose restart
+
+No need to rebuild unless you change source code.
+
+
+WHAT'S RUNNING
+--------------
+  http://localhost               → Main app (React frontend)
+  http://localhost:8080/docs     → API documentation (Swagger UI)
+  http://localhost/architecture.html  → System architecture visualizer
+  http://localhost/techstack.html     → Technology stack visualizer
+
+
+REBUILD (after code changes)
+-----------------------------
+  docker compose up --build -d
+
+
+CHECK STATUS
+------------
+  docker compose ps              → See if containers are running
+  docker compose logs backend    → Backend logs
+  docker compose logs frontend   → Frontend logs
+
+
+PORTS USED
+----------
+  Port 80    → Frontend (React + Nginx)
+  Port 8080  → Backend (FastAPI)
+
+Make sure nothing else is using these ports.
+If port 80 is taken, change it in docker-compose.yml:
+  ports:
+    - "3000:80"    ← change left side only
+Then access at http://localhost:3000
+
+
+TROUBLESHOOTING
+---------------
+App shows 502 error:
+  → Backend is still loading. Wait 30–60 seconds and refresh.
+
+Docker not found / not running:
+  → Open Docker Desktop and wait for "Engine running" status.
+
+Port already in use:
+  → Change the port in docker-compose.yml as shown above.
+
+To completely reset and start fresh:
+  docker compose down
+  docker compose up --build -d
+
+====================================================
